@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Craftland Maps & Studio - Ultimate Matrix</title>
+  <style id="custom-theme-styles">
+    /* Dynamic variables controlled by Studio Panel */
+    :root {
+      --neon-green: #00ff41;
+      --neon-blue: #00d9ff;
+      --bg-dark: #0a0a0f;
+      --bg-panel: #0f1419;
+      --border-glow: #00ff4180;
+      --text-dim: #7a8b7a;
+      
+      /* Studio Dynamic Layout Fallbacks */
+      --glow-color: #00ff41;
+      --glow-secondary: #00d9ff;
+      --border-radius-base: 6px;
+      --font-size-base: 16px;
+    }
+  </style>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Share Tech Mono', monospace;
+  background: var(--bg-dark);
+  color: var(--neon-green);
+  font-size: var(--font-size-base);
+  background-image:
+    radial-gradient(circle at 20% 50%, #00ff4110 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, #00d9ff10 0%, transparent 50%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, #00ff4105 2px, #00ff4105 4px);
+  min-height: 100vh;
+  transition: all 0.3s ease;
+}
+
+/* Master Top Grid: Contains Search bar & Buttons */
+.top-nav-container {
+  background: var(--bg-panel);
+  border-bottom: 2px solid var(--neon-green);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 0 20px var(--border-glow);
+  padding: 10px;
+}
+
+.top-search-wrapper {
+  max-width: 600px;
+  margin: 0 auto 8px auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.top-search-wrapper input {
+  margin-bottom: 0;
+  padding: 8px 12px;
+  background: #000;
+}
+
+nav {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+nav::before {
+  content: 'root@craftland:~$ ';
+  color: var(--neon-blue);
+  font-size: 0.9rem;
+  align-self: center;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+nav button {
+  background: transparent;
+  color: var(--neon-green);
+  border: 1px solid var(--neon-green);
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  box-shadow: inset 0 0 10px #00ff4120;
+}
+
+nav button.active {
+  background: var(--neon-green);
+  color: var(--bg-dark);
+  box-shadow: 0 0 15px var(--neon-green), inset 0 0 10px #00000050;
+  text-shadow: 0 0 5px var(--bg-dark);
+}
+
+nav button:hover {
+  background: #00ff4130;
+  box-shadow: 0 0 15px var(--neon-green);
+  transform: translateY(-1px);
+}
+
+.page { display: none; max-width: 1200px; margin: 30px auto; padding: 0 15px; }
+.page.active { display: block; animation: glitchIn 0.3s; }
+
+@keyframes glitchIn {
+  0% { opacity: 0; transform: translateX(-10px); filter: hue-rotate(90deg); }
+  50% { opacity: 1; transform: translateX(5px); filter: hue-rotate(-90deg); }
+  100% { opacity: 1; transform: translateX(0); filter: hue-rotate(0); }
+}
+
+h1, h2 {
+  text-align: center;
+  margin: 20px 0;
+  color: var(--neon-blue);
+  text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+  letter-spacing: 3px;
+}
+h1::before, .cyber-panel h2::before { content: '> '; color: var(--neon-green); }
+h1::after { content: ' _'; animation: blink 1s infinite; }
+
+label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: bold;
+  color: var(--neon-blue);
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+label::before { content: '[+] '; color: var(--neon-green); }
+
+input, textarea, select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--neon-green);
+  border-radius: var(--border-radius-base);
+  background: var(--bg-panel);
+  color: #fff;
+  font-family: inherit;
+  box-shadow: inset 0 0 10px #00000080, 0 0 5px #00ff4120;
+  transition: all 0.25s ease;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--neon-blue);
+  box-shadow: inset 0 0 10px #00000080, 0 0 15px var(--neon-blue);
+  background: #0a1a0f;
+}
+
+button.submit, button.action-btn {
+  background: transparent;
+  color: var(--neon-green);
+  border: 2px solid var(--neon-green);
+  padding: 14px 30px;
+  border-radius: var(--border-radius-base);
+  font-size: 1rem;
+  cursor: pointer;
+  width: 100%;
+  max-width: 300px;
+  margin: 20px auto 0;
+  display: block;
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  transition: all 0.2s;
+  box-shadow: 0 0 15px #00ff4140, inset 0 0 15px #00ff4120;
+}
+
+button.submit:hover, button.action-btn:hover {
+  background: var(--neon-green);
+  color: var(--bg-dark);
+  box-shadow: 0 0 25px var(--neon-green);
+  transform: scale(1.02);
+}
+
+/* Grids & Cards */
+.maps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; margin-top: 30px; }
+
+.map-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--neon-green);
+  border-radius: var(--border-radius-base);
+  overflow: hidden;
+  box-shadow: 0 0 20px #00ff4120, inset 0 0 30px #00000080;
+  transition: all 0.3s;
+}
+.map-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 30px var(--neon-green);
+  border-color: var(--neon-blue);
+}
+.map-card img { width: 100%; height: 180px; object-fit: cover; border-bottom: 2px solid var(--neon-green); }
+.map-info { padding: 18px; background: linear-gradient(180deg, #0f1419, #0a0a0f); }
+.map-info h3 { margin: 0 0 10px; color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue); }
+
+.code {
+  background: #000;
+  padding: 8px 12px;
+  border: 1px solid var(--neon-green);
+  border-radius: 4px;
+  color: #fff;
+  display: inline-block;
+  font-weight: bold;
+}
+
+.admin-actions { display: flex; gap: 10px; margin-top: 15px; }
+.admin-actions button {
+  flex: 1; padding: 6px; background: transparent; cursor: pointer;
+  font-family: inherit; border: 1px solid var(--neon-green); color: var(--neon-green);
+}
+.admin-actions button.del-btn { border-color: #ff0040; color: #ff0040; }
+.admin-actions button.del-btn:hover { background: #ff0040; color: #000; }
+.admin-actions button.edit-btn { border-color: var(--neon-blue); color: var(--neon-blue); }
+.admin-actions button.edit-btn:hover { background: var(--neon-blue); color: #000; }
+
+/* User Controls Layout Matrix */
+.studio-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 30px;
+}
+@media (min-width: 900px) {
+  .studio-layout-grid { grid-template-columns: 380px 1fr; }
+}
+
+.cyber-panel {
+  background: rgba(13, 17, 23, 0.75);
+  border: 1px solid var(--neon-green);
+  border-radius: var(--border-radius-base);
+  padding: 25px;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.05);
+  height: fit-content;
+}
+.cyber-panel h2 { text-align: left; font-size: 1.25rem; border-bottom: 1px dashed var(--neon-green); padding-bottom: 10px; }
+
+.css-customizer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+
+.profile-card-block {
+  text-align: center; padding: 20px 15px; border: 1px dashed var(--neon-blue);
+  border-radius: var(--border-radius-base); margin-bottom: 20px; background: rgba(0, 0, 0, 0.4);
+}
+.avatar-wrapper {
+  width: 90px; height: 90px; border-radius: 50%; border: 2px solid var(--neon-green);
+  margin: 0 auto 12px; overflow: hidden; box-shadow: 0 0 15px var(--neon-green); background: #111;
+}
+.avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+.creator-meta-tag { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--neon-blue); margin-bottom: 12px; }
+.creator-meta-tag img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid var(--neon-blue); }
+
+.network-sub-button { width: 100%; font-size: 0.8rem; border-color: var(--neon-blue); color: var(--neon-blue); }
+.network-sub-button.active-status { background: var(--neon-blue); color: #000; box-shadow: 0 0 10px var(--neon-blue); }
+
+.map-card-item.alert-flash-animation { animation: emergencyFlash 1.2s infinite alternate; border: 2px solid #ffffff; }
+@keyframes emergencyFlash {
+  0% { box-shadow: 0 0 10px #ff0055; border-color: var(--neon-blue); }
+  100% { box-shadow: 0 0 35px #ff0055; border-color: #ffffff; }
+}
+
+.notif-preview-thumb {
+  width: 100%; height: 100px; background: #111; margin: 8px 0;
+  border: 1px solid var(--neon-blue); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.notif-preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+#screenshotAlertBox {
+  position: fixed; bottom: 25px; right: 25px; background: #000000; border: 2px solid #ff0055;
+  padding: 16px; border-radius: 8px; box-shadow: 0 0 35px rgba(255, 0, 85, 0.4); z-index: 5000;
+  display: none; cursor: pointer; max-width: 340px; animation: slidePanelIn 0.35s ease-out;
+}
+@keyframes slidePanelIn { from { transform: translateX(130%); } to { transform: translateX(0); } }
+
+#systemStatusToast {
+  position: fixed; top: 25px; left: 50%; transform: translateX(-50%); background: var(--bg-panel);
+  padding: 10px 25px; border: 1px solid var(--neon-green); border-radius: 4px; box-shadow: 0 0 20px var(--neon-green);
+  z-index: 6000; display: none; font-weight: bold;
+}
+
+.user-bar {
+  background: var(--bg-panel); border: 1px solid var(--neon-green);
+  padding: 10px 20px; margin: 20px auto; max-width: 1200px; border-radius: 4px;
+  display: none; justify-content: space-between; align-items: center;
+}
+.user-bar.show { display: flex; }
+.logout-btn { background: transparent; color: #ff0040; border: 1px solid #ff0040; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-family: inherit; }
+
+.fab {
+  position: fixed; bottom: 30px; right: 30px; width: 70px; height: 70px;
+  background: var(--neon-green); color: var(--bg-dark); font-size: 2.8rem;
+  border-radius: 50%; display: none; align-items: center; justify-content: center;
+  box-shadow: 0 0 30px var(--neon-green); cursor: pointer; z-index: 1000;
+  border: 2px solid var(--neon-blue); font-weight: bold; transition: all 0.2s;
+}
+
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; overflow-y: auto; }
+.modal-content { background: var(--bg-panel); max-width: 720px; margin: 40px auto; padding: 30px; border-radius: 4px; position: relative; border: 2px solid var(--neon-green); }
+.close-btn { position: absolute; top: 15px; right: 20px; font-size: 2.5rem; color: var(--neon-green); cursor: pointer; }
+
+#toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: var(--bg-panel); color: var(--neon-green); padding: 12px 28px;
+  border: 1px solid var(--neon-green); border-radius: 4px; z-index: 3000;
+  opacity: 0; transition: opacity 0.4s; box-shadow: 0 0 20px var(--neon-green);
+}
+#toast.show { opacity: 1; }
+.container { max-width: 800px; margin: 20px auto; padding: 20px; background: var(--bg-panel); border: 1px solid var(--neon-green); border-radius: 4px; }
+.status { margin-top: 5px; font-size: 0.9rem; color: var(--text-dim); }
+.success { color: var(--neon-green); }
+.log { background: #000; padding: 15px; border: 1px solid var(--neon-green); height: 200px; overflow-y: auto; font-size: 0.85rem; margin-top: 15px; }
+.socials { display: flex; gap: 20px; justify-content: center; margin-top: 20px; }
+.socials a { color: var(--neon-blue); text-decoration: none; border: 1px solid var(--neon-blue); padding: 8px 16px; border-radius: 4px; }
+.desc.collapsed { display: none; }
+
+/* Profile navigation items button styling */
+.profile-nav-btn {
+  background: transparent;
+  color: var(--neon-blue);
+  border: 1px solid var(--neon-blue);
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+  font-family: inherit;
+  font-weight: bold;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.profile-nav-btn:hover {
+  background: rgba(0, 217, 255, 0.2);
+  box-shadow: 0 0 15px var(--neon-blue);
+}
+  </style>
+</head>
+<body>
+
+  <div class="top-nav-container">
+    <div class="top-search-wrapper">
+      <input type="text" id="globalFeedSearchBar" placeholder="🔍 Search map title / Code globally..." oninput="syncGlobalSearch(this.value)">
+    </div>
+    <nav>
+      <button class="nav-btn active" data-page="page1">Map Code</button>
+    </nav>
+  </div>
+
+  <div class="user-bar" id="userBar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span id="navUserLogo"></span>
+      <span>[USER]: <span id="currentUser"></span></span>
+    </div>
+    <button class="logout-btn" id="logoutBtn">LOGOUT</button>
+  </div>
+
+  <div id="page1" class="page active">
+    <h1>Map Code Store</h1>
+    <div id="loginSection">
+      <form id="loginForm">
+        <label for="username">Username</label>
+        <input type="text" id="username" required placeholder="hacker_001">
+        <label for="password">Password</label>
+        <input type="password" id="password" required placeholder="********">
+        <button type="submit" class="submit">Login</button>
+      </form>
+    </div>
+
+    <div id="storeFrontSection" style="display:none;">
+      <h1 style="margin-top:10px;">Available Maps</h1>
+      <div class="maps-grid" id="mapsContainer"></div>
+    </div>
+  </div>
+
+  <div id="page2" class="page">
+    <h1>Edit Map Setting</h1>
+    <div class="container">
+        <div class="form-group">
+            <label for="fileInput">Select File (.bytes / any)</label>
+            <input type="file" id="fileInput">
+            <div id="fileStatus" class="status">Koi file select nahi ki gayi hai.</div>
+        </div>
+        <div class="form-group">
+            <label for="teamSelect">Team Value (0-255)</label>
+            <input type="number" id="teamSelect" min="0" max="255" value="1">
+        </div>
+        <div class="form-group">
+            <label for="playerSelect">Player Value (0-255)</label>
+            <input type="number" id="playerSelect" min="0" max="255" value="1">
+        </div>
+        <div class="form-group">
+            <label for="roundSelect">Round Value (0-255)</label>
+            <input type="number" id="roundSelect" min="0" max="255" value="1">
+        </div>
+        <button id="downloadBtn" class="submit" style="max-width:100%;">Edit & Download File</button>
+    </div>
+  </div>
+
+  <div id="page5" class="page">
+    <h1>Craftland Studio Ultimate</h1>
+    
+    <div class="studio-layout-grid">
+      <div style="display: flex; flex-direction: column; gap: 30px;">
+        
+        <div class="cyber-panel" id="accountTerminalPanel">
+          <div id="loginFormInterface">
+            <h2>[ACCESS TERMINAL]</h2>
+            <div style="padding:10px 0; color:var(--text-dim); font-size:0.9rem;">Pehle Page 1 standard form se login matrix update karein.</div>
+          </div>
+
+          <div id="profileInterfaceState" style="display: none;">
+            <h2>[ACTIVE PROFILE]</h2>
+            <div class="profile-card-block">
+              <div class="avatar-wrapper">
+                <img id="displayUserAvatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300ff41'/></svg>" alt="Avatar">
+              </div>
+              <h3 id="displayProfileName" style="color:#ffffff;">Guest_User</h3>
+              <p style="font-size: 0.75rem; color:var(--text-dim); margin-top: 6px;">Authorized Network Developer</p>
+            </div>
+            <label>Upload New Identity Avatar</label>
+            <input type="file" id="avatarImageUploadField" accept="image/*" onchange="processAvatarUpdate(event)">
+          </div>
+        </div>
+
+        <div class="cyber-panel" id="uploadEngineControlPanel" style="opacity: 0.35; pointer-events: none;">
+          <h2>[BROADCAST CODE PANEL]</h2>
+          <form onsubmit="broadcastMapCode(event)">
+            <label>Map Title</label>
+            <input type="text" id="broadcastTitleField" required placeholder="e.g., Cyber Arena PvP">
+            
+            <label>Map Code Block</label>
+            <input type="text" id="broadcastCodeField" required placeholder="FL-XXXX-YYYY-ZZZZ">
+            
+            <label>Structural Description</label>
+            <textarea id="broadcastDescField" rows="2" placeholder="Enter configuration data specs..."></textarea>
+            
+            <label>Screenshot / Map Thumbnail</label>
+            <input type="file" id="broadcastThumbField" accept="image/*">
+            
+            <button type="submit" class="submit" style="width: 100%; margin-top: 15px; max-width:100%;">Broadcast To Network</button>
+          </form>
+        </div>
+
+        <div class="cyber-panel">
+          <h2>[USER STYLING CONTROL]</h2>
+          <p style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 15px;">Modify interface CSS style values dynamically below:</p>
+          
+          <div class="css-customizer-grid">
+            <div>
+              <label>Primary Glow</label>
+              <select id="cssPrimaryGlowSelector" onchange="applyUserCustomCSS()">
+                <option value="#00ff41">Neon Green</option>
+                <option value="#00d9ff">Cyber Cyan</option>
+                <option value="#ff0055">Neon Pink</option>
+                <option value="#ffb703">Electric Gold</option>
+                <option value="#ffffff">Pure White</option>
+              </select>
+            </div>
+            <div>
+              <label>Secondary Glow</label>
+              <select id="cssSecondaryGlowSelector" onchange="applyUserCustomCSS()">
+                <option value="#00d9ff">Cyber Cyan</option>
+                <option value="#00ff41">Neon Green</option>
+                <option value="#ff0055">Neon Pink</option>
+                <option value="#ffb703">Electric Gold</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="css-customizer-grid">
+            <div>
+              <label>Panel Bg Hex</label>
+              <select id="cssPanelBgSelector" onchange="applyUserCustomCSS()">
+                <option value="#0d1117">Slate Black</option>
+                <option value="#1a0010">Dark Plum</option>
+                <option value="#000e1a">Deep Navy</option>
+                <option value="#000000">Pure Absolute Black</option>
+              </select>
+            </div>
+            <div>
+              <label>Border Radius</label>
+              <select id="cssRadiusSelector" onchange="applyUserCustomCSS()">
+                <option value="6px">Standard (6px)</option>
+                <option value="0px">Sharp Cyber (0px)</option>
+                <option value="14px">Rounded Smooth (14px)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label>Core Text Size</label>
+            <select id="cssFontSizeSelector" onchange="applyUserCustomCSS()">
+              <option value="16px">Standard Text (16px)</option>
+              <option value="14px">Compact Matrix (14px)</option>
+              <option value="18px">Enhanced Visibility (18px)</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="cyber-panel" style="width: 100%;">
+        <h2>[GLOBAL CODES MATRIX NETWORK]</h2>
+        <div class="maps-grid" id="globalFeedContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fab" id="addBtn">+</div>
+
+  <div class="modal" id="hubModal">
+    <div class="modal-content">
+      <span class="close-btn" id="closeHub">&times;</span>
+      
+      <div id="profileSection" style="border-bottom: 2px dashed var(--neon-green); padding-bottom:20px; margin-bottom:20px;">
+         <h2>User Profile</h2>
+         <div class="profile-avatar-wrapper" id="profileAvatarView" style="text-align:center; margin:10px 0;"></div>
+         <label for="profileImageInput">Change Profile Logo</label>
+         <input type="file" id="profileImageInput" accept="image/*">
+         <p style="margin-top:10px; margin-bottom: 15px;">Logged in as: <span id="profileNameText" style="color:var(--neon-blue);"></span></p>
+         
+         <button class="profile-nav-btn" onclick="openPageFromProfile('page2')">⚙️ Edit Map Setting</button>
+         <button class="profile-nav-btn" onclick="openPageFromProfile('page5')">⚡ Studio Matrix Network</button>
+      </div>
+
+      <h2>Upload New Map Code</h2>
+      <form id="mapForm">
+        <input type="hidden" id="editMapId" value="">
+        <label for="mapTitle">Map Title *</label>
+        <input type="text" id="mapTitle" required placeholder="Survival World 1.21">
+        <label for="mapCode">Map Code *</label>
+        <input type="text" id="mapCode" required placeholder="XXXX-YYYY-ZZZZ">
+        <label for="mapDescription">Description</label>
+        <textarea id="mapDescription" rows="3" placeholder="Yahan kya khaas hai..."></textarea>
+        <label for="mapImageInput">Thumbnail</label>
+        <input type="file" id="mapImageInput" accept="image/*">
+        <div class="file-preview" id="mapImagePreview"></div>
+        <label for="mapVideo">Video Link</label>
+        <input type="url" id="mapVideo" placeholder="https://youtu.be/...">
+        <button type="submit" class="submit" id="mapFormSubmitBtn">Upload Map</button>
+      </form>
+
+      <h3 style="margin-top:20px; color:var(--neon-blue);">Your Uploaded Maps</h3>
+      <div class="maps-grid" id="userPersonalMapsContainer"></div>
+    </div>
+  </div>
+
+  <div id="screenshotAlertBox" onclick="processNotificationBoxClick()">
+    <div style="font-weight: bold; color: #ff0055; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+      <span>🚨</span> <span id="alertSenderHeader">CREATOR UPDATE DETECTED</span>
+    </div>
+    <p id="alertBodyMessageText" style="font-size: 0.85rem; color: #ffffff;"></p>
+    <div class="notif-preview-thumb" id="alertPreviewThumbSlot"></div>
+    <div style="font-size: 0.7rem; color: var(--neon-blue); margin-top: 8px; text-align: right; font-weight: bold;">
+      CLICK TO TARGET MAP DATA PACKET ➔
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="systemStatusToast"></div>
+
+  <script>
+    window.SparkMD5 = { hash: function(str){ return "mock_md5_hash"; } };
+  </script>
+
+  <script>
+    const ADMIN_USER = "owner"; 
+
+    // Global Feed Matrices
+    let currentUser = localStorage.getItem('craftlandUser') || null;
+    let userAvatar = localStorage.getItem('craftlandAvatar_' + currentUser) || '';
+    let maps = JSON.parse(localStorage.getItem('craftlandMaps4Page')) || [];
+    let accountsSubscriptionArray = JSON.parse(localStorage.getItem('accountsSubscriptionArray')) || [];
+    let activeNotificationIdTarget = null;
+
+    // Direct page routing handler
+    function routeToPage(targetPage) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        
+        const navBtn = document.querySelector(`.nav-btn[data-page="${targetPage}"]`);
+        if (navBtn) navBtn.classList.add('active');
+        
+        const pageEl = document.getElementById(targetPage);
+        if (pageEl) pageEl.classList.add('active');
+
+        const userBar = document.getElementById('userBar');
+        const fabBtn = document.getElementById('addBtn');
+        
+        if ((targetPage === 'page1' || targetPage === 'page5') && currentUser) {
+            userBar.style.display = 'flex';
+            if(targetPage === 'page1') fabBtn.style.display = 'flex';
+        } else {
+            userBar.style.display = 'none';
+            fabBtn.style.display = 'none';
+        }
+    }
+
+    // Navigation Matrix Engine
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        routeToPage(btn.dataset.page);
+      };
+    });
+
+    // Function to open specific pages from user profile window
+    function openPageFromProfile(pageId) {
+       document.getElementById('hubModal').style.display = 'none';
+       routeToPage(pageId);
+    }
+
+    // Sync Global Search Inputs across front store & studio networks
+    function syncGlobalSearch(val) {
+       renderMaps(val);
+       generateGlobalFeed(val);
+    }
+
+    function updateUI() {
+      const storeSection = document.getElementById('storeFrontSection');
+      const loginSec = document.getElementById('loginSection');
+      const userBar = document.getElementById('userBar');
+      const fabBtn = document.getElementById('addBtn');
+
+      // Studio Blocks Sync
+      const sLoginBlock = document.getElementById('loginFormInterface');
+      const sProfileBlock = document.getElementById('profileInterfaceState');
+      const sUploadBlock = document.getElementById('uploadEngineControlPanel');
+
+      if (currentUser) {
+        loginSec.style.display = 'none';
+        storeSection.style.display = 'block';
+        userBar.classList.add('show');
+        document.getElementById('currentUser').textContent = currentUser;
+        
+        const logoView = document.getElementById('navUserLogo');
+        if(userAvatar) {
+          logoView.innerHTML = `<img src="${userAvatar}" style="width:30px; height:30px; border-radius:50%; border:1px solid var(--neon-green);">`;
+          document.getElementById('displayUserAvatar').src = userAvatar;
+        } else {
+          logoView.innerHTML = '';
+          document.getElementById('displayUserAvatar').src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300ff41'/></svg>";
+        }
+
+        const activePage = document.querySelector('.page.active');
+        const activePageId = activePage ? activePage.id : 'page1';
+        
+        if(activePageId === 'page1') {
+           fabBtn.style.display = 'flex';
+        }
+        if(activePageId === 'page1' || activePageId === 'page5') {
+           userBar.style.display = 'flex';
+        }
+
+        document.getElementById('profileNameText').textContent = currentUser;
+        document.getElementById('displayProfileName').textContent = currentUser;
+        
+        sLoginBlock.style.display = 'none';
+        sProfileBlock.style.display = 'block';
+        sUploadBlock.style.opacity = '1';
+        sUploadBlock.style.pointerEvents = 'auto';
+
+        renderPersonalAvatar();
+      } else {
+        loginSec.style.display = 'block';
+        storeSection.style.display = 'none';
+        userBar.classList.remove('show');
+        fabBtn.style.display = 'none';
+
+        sLoginBlock.style.display = 'block';
+        sProfileBlock.style.display = 'none';
+        sUploadBlock.style.opacity = '0.35';
+        sUploadBlock.style.pointerEvents = 'none';
+      }
+      renderMaps();
+      generateGlobalFeed();
+    }
+
+    // Auth Engine Link
+    document.getElementById('loginForm').onsubmit = e => {
+      e.preventDefault();
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      if (!user || !pass) return showToast("Username Password dalo", '#ff0040');
+      currentUser = user;
+      userAvatar = localStorage.getItem('craftlandAvatar_' + user) || '';
+      localStorage.setItem('craftlandUser', user);
+      showToast(`Welcome ${user}!`);
+      updateUI();
+      document.getElementById('loginForm').reset();
+    };
+
+    document.getElementById('logoutBtn').onclick = () => {
+      currentUser = null;
+      localStorage.removeItem('craftlandUser');
+      showToast("Logout ho gaya", '#ff0040');
+      updateUI();
+    };
+
+    document.getElementById('addBtn').onclick = () => {
+      document.getElementById('hubModal').style.display = 'block';
+      renderUserPersonalMaps();
+    };
+
+    document.getElementById('closeHub').onclick = () => {
+      document.getElementById('hubModal').style.display = 'none';
+      resetMapForm();
+    };
+
+    function showToast(msg, bg = '#10b981') {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.background = bg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function triggerSystemToastAlert(msg) {
+      const st = document.getElementById('systemStatusToast');
+      st.textContent = msg; st.style.display = 'block';
+      setTimeout(() => st.style.display = 'none', 3500);
+    }
+
+    // Image Compressor Pipeline
+    function compressImage(file, maxSize = 400, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w > h) { h = Math.round(h * (maxSize / w)); w = maxSize; }
+            else { w = Math.round(w * (maxSize / h)); h = maxSize; }
+          }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject; img.src = URL.createObjectURL(file);
+      });
+    }
+
+    document.getElementById('profileImageInput').onchange = async e => {
+      const f = e.target.files[0]; if (!f || !currentUser) return;
+      try {
+        const b64 = await compressImage(f, 200, 0.7);
+        userAvatar = b64; localStorage.setItem('craftlandAvatar_' + currentUser, b64);
+        renderPersonalAvatar(); updateUI(); showToast("Profile avatar saved!");
+      } catch(err) {}
+    };
+
+    async function processAvatarUpdate(e) {
+      const f = e.target.files[0]; if(!f || !currentUser) return;
+      try {
+        const b64 = await compressImage(f, 200, 0.7);
+        userAvatar = b64; localStorage.setItem('craftlandAvatar_' + currentUser, b64);
+        updateUI(); triggerSystemToastAlert("Identity Visual Vector Updated.");
+      } catch(err) {}
+    }
+
+    function renderPersonalAvatar() {
+       const box = document.getElementById('profileAvatarView');
+       if(userAvatar) { box.innerHTML = `<img src="${userAvatar}" style="width:90px; height:90px; border-radius:50%;">`; } 
+       else { box.innerHTML = `<div style="width:90px; height:90px; border-radius:50%; background:#2d3748; margin:auto; display:flex; align-items:center; justify-content:center;">No Logo</div>`; }
+    }
+
+    document.getElementById('mapImageInput').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const b64 = await compressImage(f, 400, 0.8);
+        document.getElementById('mapImagePreview').innerHTML = `<img src="${b64}" style="max-height:120px;">`;
+      } catch {}
+    };
+
+    // Store Submission Interface
+    document.getElementById('mapForm').onsubmit = async e => {
+      e.preventDefault(); if (!currentUser) return showToast("Pehle login karo", '#ff0040');
+      const title = document.getElementById('mapTitle').value.trim();
+      const code = document.getElementById('mapCode').value.trim();
+      const editId = document.getElementById('editMapId').value;
+      if (!title || !code) return showToast("Title aur Code zaroori hai", '#ff0040');
+      
+      let imgBin = '';
+      const imgPreview = document.getElementById('mapImagePreview').querySelector('img');
+      if(imgPreview) imgBin = imgPreview.src;
+
+      if(editId) {
+         let targetMap = maps.find(m => m.id === editId);
+         if(targetMap) {
+            if(targetMap.uploadedBy !== currentUser && currentUser !== ADMIN_USER) return showToast("Aapko permission nahi hai!", "#ff0040");
+            targetMap.title = title; targetMap.code = code;
+            targetMap.description = document.getElementById('mapDescription').value.trim();
+            targetMap.image = imgBin; targetMap.video = document.getElementById('mapVideo').value.trim();
+            showToast("Map code successfully updated!");
+         }
+      } else {
+         maps.unshift({
+           id: 'm_' + Date.now().toString(36), title, code,
+           description: document.getElementById('mapDescription').value.trim(),
+           image: imgBin, video: document.getElementById('mapVideo').value.trim(),
+           uploadedBy: currentUser, createdAt: new Date().toISOString()
+         });
+         showToast("Map database me upload ho gaya!");
+      }
+      localStorage.setItem('craftlandMaps4Page', JSON.stringify(maps));
+      resetMapForm(); updateUI(); renderUserPersonalMaps();
+    };
+
+    function resetMapForm() {
+       document.getElementById('mapForm').reset();
+       document.getElementById('editMapId').value = '';
+       document.getElementById('mapImagePreview').innerHTML = '';
+       document.getElementById('mapFormSubmitBtn').textContent = "Upload Map";
+    }
+
+    // Render Master Front End Grid (Page 1)
+    function renderMaps(filterTerm = '') {
+      const container = document.getElementById('mapsContainer');
+      if(!container) return; container.innerHTML = '';
+      let filtered = maps;
+      if(filterTerm) {
+         filtered = maps.filter(m => m.title.toLowerCase().includes(filterTerm.toLowerCase()) || m.code.toLowerCase().includes(filterTerm.toLowerCase()));
+      }
+      if (filtered.length === 0) {
+        container.innerHTML = '<p style="text-align:center;padding:50px;color:#94a3b8;">No matching maps available.</p>';
+        return;
+      }
+      filtered.forEach(m => {
+        const div = document.createElement('div'); div.className = 'map-card';
+        const imgHtml = m.image ? `<img src="${m.image}">` : `<div style="height:180px;background:#2d3748;display:flex;align-items:center;justify-content:center;color:#94a3b8;">No Thumbnail</div>`;
+        let actionControlsHtml = '';
+        if(currentUser === ADMIN_USER || m.uploadedBy === currentUser) {
+           actionControlsHtml = `<div class="admin-actions"><button class="edit-btn" onclick="initiateEdit('${m.id}')">Edit</button><button class="del-btn" onclick="deleteMapData('${m.id}')">Delete</button></div>`;
+        }
+        div.innerHTML = `
+          ${imgHtml}
+          <div class="map-info">
+            <h3>${m.title}</h3> <span class="code">${m.code}</span>
+            ${m.video ? `<p style="margin-top:10px;"><a href="${m.video}" target="_blank" style="color:#60a5fa;">Video →</a></p>` : ''}
+            <p style="margin:10px 0;color:#94a3b8;font-size:0.95rem;">${m.description || 'No description'}</p>
+            <p style="margin-top:10px;color:var(--neon-blue);font-size:0.85rem;">[BY]: ${m.uploadedBy || 'Unknown'}</p>
+            ${actionControlsHtml}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // Studio Sync Broadcast Action (Page 5 Matrix Sync)
+    async function broadcastMapCode(e) {
+      e.preventDefault(); if(!currentUser) return;
+      const titleVal = document.getElementById('broadcastTitleField').value.trim();
+      const codeVal = document.getElementById('broadcastCodeField').value.trim();
+      const descVal = document.getElementById('broadcastDescField').value.trim();
+      const targetThumbFile = document.getElementById('broadcastThumbField').files[0];
+
+      let finalB64 = '';
+      if(targetThumbFile) { try { finalB64 = await compressImage(targetThumbFile, 400, 0.8); } catch(err){} }
+
+      const newPacket = {
+         id: 'm_' + Date.now().toString(36), title: titleVal, code: codeVal,
+         description: descVal || 'No security parameters specified.',
+         image: finalB64, video: '', uploadedBy: currentUser, createdAt: new Date().toISOString()
+      };
+      maps.unshift(newPacket);
+      localStorage.setItem('craftlandMaps4Page', JSON.stringify(maps));
+      triggerSystemToastAlert("Map Code Sync Distributed Successfully.");
+      e.target.reset(); updateUI(); evaluateBroadcastInterceptionAlert(newPacket);
+    }
+
+    // Channel Tracking stream linkage logic
+    function toggleChannelSubscription(creatorName) {
+      if(!currentUser) return triggerSystemToastAlert("Error: Authenticate terminal first.");
+      if(creatorName === currentUser) return triggerSystemToastAlert("Error: Self looping illegal.");
+      let tIdx = accountsSubscriptionArray.indexOf(creatorName);
+      if(tIdx > -1) { accountsSubscriptionArray.splice(tIdx, 1); } 
+      else { accountsSubscriptionArray.push(creatorName); }
+      localStorage.setItem('accountsSubscriptionArray', JSON.stringify(accountsSubscriptionArray));
+      updateUI();
+    }
+
+    function evaluateBroadcastInterceptionAlert(packet) {
+      if(accountsSubscriptionArray.includes(packet.uploadedBy)) {
+        activeNotificationIdTarget = packet.id;
+        document.getElementById('alertSenderHeader').innerText = `BROADCASTER UPDATE: @${packet.uploadedBy}`;
+        document.getElementById('alertBodyMessageText').innerText = `New data packet stream live: "${packet.title}"`;
+        const pSlot = document.getElementById('alertPreviewThumbSlot');
+        pSlot.innerHTML = packet.image ? `<img src="${packet.image}">` : `<span>[NO SCREENSHOT STREAM]</span>`;
+        document.getElementById('screenshotAlertBox').style.display = 'block';
+        setTimeout(() => { document.getElementById('screenshotAlertBox').style.display = 'none'; }, 12000);
+      }
+    }
+
+    function processNotificationBoxClick() {
+      if(!activeNotificationIdTarget) return;
+      document.getElementById('screenshotAlertBox').style.display = 'none';
+      document.getElementById('globalFeedSearchBar').value = '';
+      
+      // Navigate straight to page 5 system architecture
+      routeToPage('page5');
+      const targetCard = document.getElementById('st_' + activeNotificationIdTarget);
+      if(targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetCard.classList.add('alert-flash-animation');
+        setTimeout(() => targetCard.classList.remove('alert-flash-animation'), 6000);
+      }
+    }
+
+    // Render Matrix Broadcast Feed inside Page 5 Component Studio view
+    function generateGlobalFeed(filterTerm = '') {
+      const container = document.getElementById('globalFeedContainer');
+      if(!container) return; container.innerHTML = '';
+      
+      let filtered = maps;
+      if(filterTerm) {
+         filtered = maps.filter(m => m.title.toLowerCase().includes(filterTerm.toLowerCase()) || m.code.toLowerCase().includes(filterTerm.toLowerCase()));
+      }
+
+      if(filtered.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-dim); text-align:center; padding: 45px 0;">-- NO ACTIVE RECORDS INSIDE MATRIX SECTOR --</p>`;
+        return;
+      }
+
+      filtered.forEach(m => {
+        const isLinked = accountsSubscriptionArray.includes(m.uploadedBy);
+        const card = document.createElement('div'); card.className = 'map-card-item map-card';
+        card.id = 'st_' + m.id;
+        
+        let imgFrame = m.image ? `<img src="${m.image}" style="width:100%; height:150px; object-fit:cover;">` : `<div style="height:150px; background:#1a202c; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--text-dim);">[NO TELEMETRY]</div>`;
+        let cAvatar = localStorage.getItem('craftlandAvatar_' + m.uploadedBy);
+        let avatarMarkup = cAvatar ? `<img src="${cAvatar}" style="width:22px; height:22px; border-radius:50%;">` : `<span>👤</span>`;
+
+        card.innerHTML = `
+          ${imgFrame}
+          <div class="map-info">
+            <h3>${m.title}</h3>
+            <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:8px;">${m.description || 'No description'}</p>
+            <div class="creator-meta-tag">${avatarMarkup} <span>Broadcaster: @${m.uploadedBy}</span></div>
+            <div class="map-code-display-block" style="margin-bottom:10px;"><span class="code" style="width:100%; text-align:center;">${m.code}</span></div>
+            <button class="network-sub-button action-btn ${isLinked ? 'active-status' : ''}" style="max-width:100%; margin:0;" onclick="toggleChannelSubscription('${m.uploadedBy}')">
+               ${isLinked ? '✓ Channel Linked' : '⚡ Link Channel Stream'}
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Dynamic Live Theme CSS Injector Block Engine
+    function applyUserCustomCSS() {
+      const pGlow = document.getElementById('cssPrimaryGlowSelector').value;
+      const sGlow = document.getElementById('cssSecondaryGlowSelector').value;
+      const pBg = document.getElementById('cssPanelBgSelector').value;
+      const bRad = document.getElementById('cssRadiusSelector').value;
+      const fSize = document.getElementById('cssFontSizeSelector').value;
+
+      document.getElementById('custom-theme-styles').innerHTML = `
+        :root {
+          --neon-green: ${pGlow}; --glow-color: ${pGlow};
+          --neon-blue: ${sGlow}; --glow-secondary: ${sGlow};
+          --bg-dark: ${pBg === '#000000' ? '#000000' : '#04060a'};
+          --bg-panel: ${pBg}; --border-radius-base: ${bRad};
+          --font-size-base: ${fSize};
+        }
+      `;
+    }
+
+    function renderUserPersonalMaps() {
+       const container = document.getElementById('userPersonalMapsContainer'); container.innerHTML = '';
+       let personal = maps.filter(m => m.uploadedBy === currentUser);
+       if(personal.length === 0) { container.innerHTML = '<p style="color:var(--text-dim);">Aapne koi map upload nahi kiya hai.</p>'; return; }
+       personal.forEach(m => {
+          const div = document.createElement('div'); div.style.background = "#141b22"; div.style.padding = "10px"; div.style.border = "1px solid var(--neon-green)";
+          div.innerHTML = `<h4>${m.title}</h4><p style="font-size:0.85rem; color:var(--text-dim);">${m.code}</p>
+             <button class="action-btn" style="padding:4px 10px; font-size:0.8rem; margin-top:5px; max-width:100%;" onclick="initiateEdit('${m.id}')">Edit Code</button>`;
+          container.appendChild(div);
+       });
+    }
+
+    window.deleteMapData = function(id) {
+       if(!confirm("Kya aap such me is ko delete karna chahte hain?")) return;
+       maps = maps.filter(m => m.id !== id); localStorage.setItem('craftlandMaps4Page', JSON.stringify(maps));
+       showToast("Map removed!", "#ff0040"); updateUI(); renderUserPersonalMaps();
+    };
+
+    window.initiateEdit = function(id) {
+       const target = maps.find(m => m.id === id); if(!target) return;
+       document.getElementById('editMapId').value = target.id;
+       document.getElementById('mapTitle').value = target.title;
+       document.getElementById('mapCode').value = target.code;
+       document.getElementById('mapDescription').value = target.description;
+       document.getElementById('mapVideo').value = target.video;
+       if(target.image) document.getElementById('mapImagePreview').innerHTML = `<img src="${target.image}" style="max-height:120px;">`;
+       document.getElementById('mapFormSubmitBtn').textContent = "Save Changes";
+       document.getElementById('hubModal').style.display = 'block';
+    };
+
+    // PAGE 2 BINARY HANDLERS
+    const PREFIX = { team: "09080618", player: "09080718", round: "09080818" };
+    let originalBuffer = null;
+    document.getElementById('fileInput').onchange = e => {
+        const file = e.target.files[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = () => { originalBuffer = new Uint8Array(r.result); document.getElementById('fileStatus').innerHTML = `<span class="success">✓ ${file.name} loaded</span>`; };
+        r.readAsArrayBuffer(file);
+    };
+    function hexToArr(hex) { return new Uint8Array((hex.match(/../g) || []).map(h => parseInt(h, 16))); }
+    function replaceByte(buf, prefixHex, val) {
+        const prefix = hexToArr(prefixHex);
+        for (let i = 0; i <= buf.length - prefix.length; i++) {
+            let match = true; for (let j = 0; j < prefix.length; j++) { if (buf[i + j] !== prefix[j]) { match = false; break; } }
+            if (match) { buf[i + prefix.length] = val; break; }
+        }
+    }
+    document.getElementById('downloadBtn').onclick = () => {
+        if (!originalBuffer) { alert("Kripya pehle koi file upload karein!"); return; }
+        const newBuffer = new Uint8Array(originalBuffer);
+        replaceByte(newBuffer, PREFIX.team, parseInt(document.getElementById('teamSelect').value, 10));
+        replaceByte(newBuffer, PREFIX.player, parseInt(document.getElementById('playerSelect').value, 10));
+        replaceByte(newBuffer, PREFIX.round, parseInt(document.getElementById('roundSelect').value, 10));
+        const blob = new Blob([newBuffer], { type: "application/octet-stream" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "edited.bytes"; a.click();
+    };
+
+    // Initialize System Core
+    updateUI();
+  </script>
+</body>
+</html>
